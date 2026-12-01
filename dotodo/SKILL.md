@@ -4,7 +4,7 @@ description: "Offer the next standalone ticket, reproduce it if it's a bug, gril
 disable-model-invocation: true
 ---
 
-/implement without an argument: the ticket comes off the tracker, the user accepts it, and it has to prove it is buildable before the build starts.
+/impl without an argument: the ticket comes off the tracker, the user accepts it, and it has to prove it is buildable before the build starts.
 
 The issue tracker should have been provided to you. If it wasn't, tell the user to run `/setup-matt-pocock-skills` and stop.
 
@@ -63,4 +63,4 @@ Otherwise call the Skill tool with "grilling", seeding the design tree with the 
 
 ## 6. Build it
 
-Read [`../implement/SKILL.md`](../implement/SKILL.md) and follow it for this ticket alone. When the suite is green, report what was built and point the user at /complete to commit it and resolve the ticket.
+Read [`../impl/SKILL.md`](../impl/SKILL.md) and follow it for this ticket alone. When the suite is green, report what was built and point the user at /complete to commit it and resolve the ticket.

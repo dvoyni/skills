@@ -1,0 +1,5 @@
+interface:
+  display_name: "Orca All"
+  short_description: "Build every ticket under an umbrella on parallel Orca workers"
+policy:
+  allow_implicit_invocation: false

@@ -27,7 +27,7 @@ New-Item -ItemType SymbolicLink -Path "$env:USERPROFILE\.claude\skills" -Target 
 | `code-simplification` | Simplify working code for clarity without changing its behaviour. |
 | `codebase-design` | Shared vocabulary for designing deep modules. |
 | `commit` | Stage everything and commit it with a one-line message from session context. |
-| `complete` | Commit the session's work, then write its resolution back into the tickets it came from. |
+| `complete` | Commit the session's work, then write its resolution back into the tickets it came from. On a feature branch, push it and open a PR that closes the tickets on merge. |
 | `domain-modeling` | Build and sharpen a project's domain model; `CONTEXT.md` and ADRs. |
 | `dotodo` | Offer the next standalone `to-do` / `ready-for-agent` ticket; once accepted, reproduce it if it's a bug, grill out its gaps and build it. |
 | `grilling` | Interview relentlessly to stress-test a plan or idea. |

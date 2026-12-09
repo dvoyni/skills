@@ -12,9 +12,15 @@ The argument is the umbrella: a ticket whose body lists child tickets (a to-tick
 
 Before the first dispatch, load the `orchestration` skill and fetch its version-matched guide. It owns every Orca command, flag and recovery step below; `ORCA` is the executable it resolves. Each builder is an Orca worker of the agent you are running as. Between landings, end your turn: Orca wakes you as each builder reports or asks.
 
+## One PR per umbrella
+
+On an external tracker with a remote, the whole burst ships as **one PR** for the umbrella. Before the first dispatch, land on one feature branch: from the default branch, `git switch -c <umbrella-slug>`; a feature branch you already stand on is that branch. complete's feature-branch path then does the rest per landing: the first opens the PR, titled with the umbrella's title, and each later one pushes and adds its ticket's line to the same PR. On an in-repo tracker, land where you stand.
+
+A ticket is **landed** once it is closed, or, in a PR burst, once the PR carries its `Closes` line: the tracker still shows it open until the merge, so the burst keeps its own tally of what landed.
+
 ## The loop
 
-1. **Read the tree.** Fetch the umbrella and every ticket beneath it, recursively, with each ticket's blocking edges. Report the running order before you build anything: the **frontier** (open, every blocker closed), and what each ticket unblocks.
+1. **Read the tree.** Fetch the umbrella and every ticket beneath it, recursively, with each ticket's blocking edges. Report the running order before you build anything: the **frontier** (not landed, every blocker landed), and what each ticket unblocks.
 2. **Dispatch the whole frontier**, one worker per ticket, in the guide's parallel-start groups so they build concurrently: `ORCA orchestration worker-start --environment local --worktree new-child --name burst-<ticket> --base-branch <sha> --spec-file <file>`, the sha from `git rev-parse HEAD` (without it, Orca branches from the repo's default base). Orca creates each worktree; make no checkout yourself. Write each spec self-contained, passing resolved paths since the worker isn't sitting in the skills directory:
    - Read [`../impl/SKILL.md`](../impl/SKILL.md) and follow its stages for that ticket alone, through the rules check. Its hand-over goes to the burst, in the report below.
    - A fresh worktree has none of the untracked state (installed dependencies, env files); set it up the way the repo does before building, unless Orca's setup hook already did.
@@ -29,8 +35,8 @@ Before the first dispatch, load the `orchestration` skill and fetch its version-
    2. Run the full suite on the merged tree: a clean textual merge can still break.
    3. **Green**: read [`../complete/SKILL.md`](../complete/SKILL.md) and follow it exactly for that ticket; its commit concludes the merge, and the tracker tells the truth mid-burst. Then `ORCA orchestration worker-release --dispatch <id>` and `ORCA worktree rm --worktree path:<path> --delete-branch`.
       **Red**: `git merge --abort` and keep the branch and its worktree. The ticket hasn't landed.
-4. **Roll the frontier.** After each landing, re-read the tree and dispatch whatever it unblocked, from the new HEAD. The burst is over when no ticket under the umbrella is open.
+4. **Roll the frontier.** After each landing, re-read the tree and dispatch whatever it unblocked, from the new HEAD. The burst is over when every ticket under the umbrella has landed. In a PR burst, finish by adding `Closes` lines for the umbrella and every nested umbrella to the PR body (`gh pr edit --body`), so the merge closes the whole tree, and report the PR URL.
 
 ## Where the burst stops
 
-Stop at the first ticket that doesn't land: the merged suite stays red, a conflict has no plain resolution, the work is blocked on something absent, the ticket turns out to need a decision rather than an implementation, or its worker ends without `worker_done` and the guide's recovery doesn't bring it back. A question is a pause, this is a full stop: dispatch nothing more. Builders already in flight finish and land through the same gate, since each merge proves itself green. Leave every unlanded ticket open with a resolution naming what stopped it and its branch, then report where the burst got to, what landed, and what remains. A run that pushes past a red suite spreads the damage across every ticket after it.
+Stop at the first ticket that doesn't land: the merged suite stays red, a conflict has no plain resolution, the work is blocked on something absent, the ticket turns out to need a decision rather than an implementation, or its worker ends without `worker_done` and the guide's recovery doesn't bring it back. A question is a pause, this is a full stop: dispatch nothing more. Builders already in flight finish and land through the same gate, since each merge proves itself green. Leave every unlanded ticket open with a resolution naming what stopped it and its branch, then report where the burst got to, what landed (and the PR carrying it, in a PR burst), and what remains. A run that pushes past a red suite spreads the damage across every ticket after it.
